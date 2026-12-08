@@ -8,16 +8,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="./styles.css" />
-    <script
-      src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"
-      integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg=="
-      crossorigin="anonymous"
-      referrerpolicy="no-referrer"
-    ></script>
   </head>
 
   <body>
@@ -26,15 +20,18 @@
         <div>
           <h1>NHCLC Typing Master</h1>
           <p>
-            Modern, offline, and ready for learning or timed typing practice.
+            Accurate word-synced Hindi &amp; English typing practice with Google
+            Sheet result saving.
           </p>
         </div>
         <div class="hero-actions">
           <button id="theme-toggle" class="secondary-btn" type="button">
-            ☀️ Day Mode
+            🌙 Dark Mode
           </button>
         </div>
       </header>
+
+      <div id="env-warning" class="alert-banner hidden" role="alert"></div>
 
       <section id="setup-card" class="card">
         <div class="grid-2">
@@ -69,8 +66,6 @@
               <option value="test">Test Mode</option>
             </select>
           </div>
-        </div>
-        <div class="grid-2" style="margin-top: 16px">
           <div class="form-group">
             <label for="duration-select">Duration</label>
             <select id="duration-select">
@@ -81,15 +76,14 @@
               <option value="25">25 Minutes</option>
             </select>
           </div>
-          <div class="form-group">
-            <label>&nbsp;</label>
-            <button id="start-button" class="primary-btn" disabled>
-              Start Practice
-            </button>
-            <div class="helper-text">
-              All fields must be completed before you begin.
-            </div>
+        </div>
+        <div class="setup-footer">
+          <div class="helper-text">
+            All fields must be completed before you begin.
           </div>
+          <button id="start-button" class="primary-btn" type="button" disabled>
+            Start Practice
+          </button>
         </div>
       </section>
 
@@ -97,7 +91,7 @@
         <div class="status-bar">
           <div class="pill">Lesson: <span id="lesson-title">--</span></div>
           <div class="pill">Mode: <span id="mode-title">--</span></div>
-          <div class="pill">Timer: <span id="timer-display">05:00</span></div>
+          <div class="pill">Timer: <span id="timer-display">15:00</span></div>
         </div>
         <div class="stats-row">
           <div class="pill">WPM: <span id="wpm-display">0 WPM</span></div>
@@ -117,12 +111,18 @@
           id="input-field"
           placeholder="Start typing here..."
           aria-label="Typing input"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
         ></textarea>
         <div class="actions">
-          <button id="submit-button" class="secondary-btn">
+          <button id="submit-button" class="primary-btn" type="button">
             Finish Practice
           </button>
-          <button id="reset-button" class="secondary-btn">Reset</button>
+          <button id="reset-button" class="secondary-btn" type="button">
+            Reset
+          </button>
         </div>
       </section>
 
@@ -139,16 +139,19 @@
             <button id="dashboard-button" class="secondary-btn" type="button">
               Main Dashboard
             </button>
-            <button
-              id="print-report-button"
-              class="primary-btn"
-              type="button"
-              style="margin-left: 8px"
-            >
+            <button id="save-sheet-button" class="success-btn" type="button">
+              💾 Save to Google Sheet
+            </button>
+            <button id="print-report-button" class="primary-btn" type="button">
               Print Report
             </button>
           </div>
         </div>
+        <div
+          id="sheet-save-status"
+          class="save-status hidden no-print"
+          role="status"
+        ></div>
         <div id="report-timestamp" class="report-timestamp">
           Generated on --
         </div>
@@ -178,7 +181,7 @@
             <div class="value" id="marks-result">-</div>
           </div>
           <div class="metric-card">
-            <span class="label">WPM</span>
+            <span class="label">Net WPM (Gross)</span>
             <div class="value" id="wpm-result">-</div>
           </div>
           <div class="metric-card">

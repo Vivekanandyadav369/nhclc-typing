@@ -178,7 +178,7 @@
 
       .metric-card.highlight {
         background-color: #f0f7ff;
-        border-color: #bbee;
+        border-color: #bae6fd;
       }
 
       .metric-title {
@@ -335,7 +335,7 @@
         <div class="header">
           <div class="logo-container">
             <img
-              src="logo.png"
+              src="./asset/logo.png"
               alt="Logo"
               onerror="this.style.display = 'none'"
             />
@@ -437,7 +437,7 @@
                 </tr>
                 <tr>
                   <td>Completion Rate</td>
-                  <td>100%</td>
+                  <td id="wa-completion">100%</td>
                 </tr>
               </tbody>
             </table>
@@ -512,8 +512,13 @@
         }
 
         const data = JSON.parse(dataStr);
+        const marks = Number(data.marks ?? 0);
+        const wpm = Number(data.wpm ?? 0);
+        const accuracy = Number(data.accuracy ?? 100);
+        const completionRate =
+          data.completion_rate != null ? Number(data.completion_rate) : 100;
 
-        const dateObj = new Date(data.date);
+        const dateObj = data.date ? new Date(data.date) : new Date();
         const dateStr = dateObj.toLocaleDateString("en-GB", {
           day: "2-digit",
           month: "short",
@@ -524,23 +529,25 @@
           minute: "2-digit",
         });
         const reportId =
+          data.report_id ||
           "TTR-" +
-          dateObj.getFullYear() +
-          String(dateObj.getMonth() + 1).padStart(2, "0") +
-          String(dateObj.getDate()).padStart(2, "0") +
-          "-" +
-          String(Math.floor(Math.random() * 900) + 100);
+            dateObj.getFullYear() +
+            String(dateObj.getMonth() + 1).padStart(2, "0") +
+            String(dateObj.getDate()).padStart(2, "0") +
+            "-" +
+            String(Math.floor(Math.random() * 900) + 100);
 
         const grade =
-          data.marks >= 90
+          data.grade ||
+          (marks >= 90
             ? "A+"
-            : data.marks >= 80
+            : marks >= 80
               ? "A"
-              : data.marks >= 70
+              : marks >= 70
                 ? "B"
-                : data.marks >= 60
+                : marks >= 60
                   ? "C"
-                  : "F";
+                  : "F");
 
         // Set Metadata
         document.getElementById("rep-id").textContent = reportId;
@@ -559,34 +566,37 @@
           data.duration || "-";
 
         // Set Metrics
-        document.getElementById("m-marks").textContent = data.marks;
-        document.getElementById("m-speed").textContent = data.wpm;
-        document.getElementById("m-accuracy").textContent = data.accuracy;
+        document.getElementById("m-marks").textContent = marks;
+        document.getElementById("m-speed").textContent = wpm;
+        document.getElementById("m-accuracy").textContent = accuracy;
         document.getElementById("m-grade").textContent = grade;
 
         // Set Word Analysis
-        document.getElementById("wa-total").textContent = data.total_words;
-        document.getElementById("wa-correct").textContent = data.correct_words;
+        document.getElementById("wa-total").textContent = data.total_words ?? 0;
+        document.getElementById("wa-correct").textContent =
+          data.correct_words ?? 0;
         document.getElementById("wa-incorrect").textContent =
-          data.incorrect_words;
-        document.getElementById("wa-backspace").textContent = data.backspaces;
+          data.incorrect_words ?? 0;
+        document.getElementById("wa-backspace").textContent =
+          data.backspaces ?? 0;
+        document.getElementById("wa-completion").textContent =
+          completionRate + "%";
 
         // Set Visual Bars
-        document.getElementById("bar-acc-val").textContent =
-          data.accuracy + "%";
+        document.getElementById("bar-acc-val").textContent = accuracy + "%";
         document.getElementById("bar-acc").style.width =
-          Math.min(100, data.accuracy) + "%";
+          Math.min(100, accuracy) + "%";
 
-        const speedPercent = Math.min(100, (data.wpm / 80) * 100);
-        document.getElementById("bar-spd-val").textContent = data.wpm + " WPM";
+        const speedPercent = Math.min(100, (wpm / 80) * 100);
+        document.getElementById("bar-spd-val").textContent = wpm + " WPM";
         document.getElementById("bar-spd").style.width = speedPercent + "%";
 
-        document.getElementById("bar-mrk-val").textContent = data.marks + "%";
+        document.getElementById("bar-mrk-val").textContent = marks + "%";
         document.getElementById("bar-mrk").style.width =
-          Math.min(100, data.marks) + "%";
+          Math.min(100, marks) + "%";
 
         // Set Remarks
-        const isHighAccuracy = data.accuracy >= 95;
+        const isHighAccuracy = accuracy >= 95;
         document.getElementById("remark-content").innerHTML = `
         <strong>${isHighAccuracy ? "Excellent Performance." : "Good Effort."}</strong><br>
         ${
