@@ -2,28 +2,53 @@
   "lessons": [
     {
       "id": "english-lesson-1",
-      "title": "English Lesson 1 - Football Match",
+      "title": "Lesson 1 - Morning Habits and Daily Energy",
       "file": "lesson-1.json"
     },
     {
       "id": "english-lesson-2",
-      "title": "English Lesson 2 - Democratic Reforms",
+      "title": "Lesson 2 - The Value of Reading Books",
       "file": "lesson-2.json"
     },
     {
       "id": "english-lesson-3",
-      "title": "English Lesson 3 - Television and Tobacco",
+      "title": "Lesson 3 - Clean Habits and Respect at School",
       "file": "lesson-3.json"
     },
     {
       "id": "english-lesson-4",
-      "title": "English Lesson 4 - Television, Censorship and Feminism",
+      "title": "Lesson 4 - The Importance of Discipline",
       "file": "lesson-4.json"
     },
     {
       "id": "english-lesson-5",
-      "title": "English Lesson 5 - Indian Television",
+      "title": "Lesson 5 - Digital Learning and Computer Skills",
       "file": "lesson-5.json"
+    },
+    {
+      "id": "english-lesson-6",
+      "title": "Lesson 6 - Effective Workplace Communication",
+      "file": "lesson-6.json"
+    },
+    {
+      "id": "english-lesson-7",
+      "title": "Lesson 7 - Protecting Our Environment",
+      "file": "lesson-7.json"
+    },
+    {
+      "id": "english-lesson-8",
+      "title": "Lesson 8 - Modern Office Productivity and Data Accuracy",
+      "file": "lesson-8.json"
+    },
+    {
+      "id": "english-lesson-9",
+      "title": "Lesson 9 - Data Privacy and Cybersecurity",
+      "file": "lesson-9.json"
+    },
+    {
+      "id": "english-lesson-10",
+      "title": "Lesson 10 - Sustainable Economic Growth and Skill Development",
+      "file": "lesson-10.json"
     }
   ]
 }
