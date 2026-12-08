@@ -304,7 +304,7 @@ async function startPractice() {
 }
 
 function handleKeydown(event) {
-  if (state.isFinished) return;
+  if (state.isFinished || state.isComposing || event.isComposing || event.keyCode === 229) return;
 
   // Disable Backspace in Learning Mode; allow & count Backspace in Test Mode
   if (event.key === 'Backspace') {
@@ -335,17 +335,18 @@ function handleTyping(event) {
     startTimer();
   }
 
-  if (state.isComposing) {
+  if (state.isComposing || event?.isComposing) {
     return;
   }
 
   const parsed = parseTypedInput(typedValue, false);
+  const sameCompletedWords = state.lastAlignment &&
+    parsed.completedWords.length === state.typedWords.length &&
+    parsed.completedWords.every((word, index) => word === state.typedWords[index]);
   state.typedWords = parsed.completedWords;
   state.currentPartialWord = parsed.partialWord;
 
-  const alignment = state.student.mode === 'learning'
-    ? alignLearningWords(state.originalWords, state.typedWords)
-    : alignWordSequences(state.originalWords, state.typedWords);
+  const alignment = sameCompletedWords ? state.lastAlignment : alignCurrentInput();
   state.lastAlignment = alignment;
   state.currentWordIndex = Math.min(alignment.nextOrigIndex, Math.max(0, state.originalWords.length - 1));
 
@@ -375,7 +376,7 @@ function handleTyping(event) {
 }
 
 function parseTypedInput(typedValue, includeAll = false) {
-  const normalized = typedValue.replace(/\r\n/g, '\n');
+  const normalized = cleanWordBoundaries(typedValue).replace(/\r\n/g, '\n');
   const endsWithWhitespace = /\s$/.test(normalized);
   const rawTokens = normalized
     .trim()
@@ -396,12 +397,17 @@ function parseTypedInput(typedValue, includeAll = false) {
 }
 
 function extractWords(text) {
-  return text
+  return cleanWordBoundaries(text)
     .replace(/\r\n/g, '\n')
     .trim()
     .split(/\s+/)
     .map(normalizeDisplayToken)
     .filter(Boolean);
+}
+
+function cleanWordBoundaries(text) {
+  // A BOM inside a Hindi word is invisible but JavaScript treats it as whitespace.
+  return state.language === 'english' ? text : text.replace(/\uFEFF/g, '');
 }
 
 function normalizeDisplayToken(token) {
@@ -412,10 +418,14 @@ function normalizeDisplayToken(token) {
 }
 
 function normalizeForMatch(token) {
-  return normalizeDisplayToken(token)
+  const text = normalizeDisplayToken(token)
     .replace(/[\u2018\u2019]/g, "'")
     .replace(/[\u201C\u201D]/g, '"')
     .replace(/\u00A0/g, ' ');
+  if (state.language === 'english') return text;
+  // Ignore shaping and direction controls when grading a Hindi word.
+  // Preserve the nukta, vowel marks, nasal signs, halant and punctuation.
+  return text.replace(/[\u200C-\u200F\u2060]/g, '').normalize('NFC');
 }
 
 function alignWordSequences(origWords, typedWords) {
@@ -537,6 +547,13 @@ function alignWordSequences(origWords, typedWords) {
   };
 }
 
+function alignCurrentInput() {
+  // A missing or additional Hindi word must not shift the rest of the lesson.
+  const align = state.student.mode === 'learning' && state.language === 'english'
+    ? alignLearningWords : alignWordSequences;
+  return align(state.originalWords, state.typedWords);
+}
+
 function alignLearningWords(origWords, typedWords) {
   const comparedCount = Math.min(origWords.length, typedWords.length);
   const origStatus = new Array(comparedCount);
@@ -630,7 +647,7 @@ function highlightWordStates(alignment = state.lastAlignment) {
   const targetWord = state.originalWords[currentIdx] || '';
   const partial = state.currentPartialWord;
   const hasLiveTypo =
-    partial !== '' &&
+    state.language === 'english' && partial !== '' &&
     !normalizeForMatch(targetWord).startsWith(normalizeForMatch(partial));
 
   state.wordElements.forEach((el, index) => {
@@ -672,8 +689,10 @@ function renderLearningAssist(message) {
     partial === '' ||
     normalizeForMatch(currentWord).startsWith(normalizeForMatch(partial));
 
+  // Hindi input methods may reorder a matra before the word is committed.
+  const partialClass = isPrefixMatch ? 'match' : state.language === 'english' ? 'typo' : '';
   const partialBadge = partial
-    ? `<span class="assist-chip ${isPrefixMatch ? 'match' : 'typo'}">Typing: ${escapeHtml(partial)}</span>`
+    ? `<span class="assist-chip ${partialClass}">Typing: ${escapeHtml(partial)}</span>`
     : `<span class="assist-chip">Ready for word #${state.currentWordIndex + 1}</span>`;
 
   const nextBadge = nextWord
@@ -763,9 +782,7 @@ function finishTest(isTimeout = false) {
   const finalParsed = parseTypedInput(DOM.inputField.value, true);
   state.typedWords = finalParsed.completedWords;
   state.currentPartialWord = '';
-  const finalAlignment = state.student.mode === 'learning'
-    ? alignLearningWords(state.originalWords, state.typedWords)
-    : alignWordSequences(state.originalWords, state.typedWords);
+  const finalAlignment = alignCurrentInput();
   state.lastAlignment = finalAlignment;
 
   const metrics = calculateMetrics(finalAlignment, Math.max(1, elapsed));
