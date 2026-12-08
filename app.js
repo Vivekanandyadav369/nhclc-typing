@@ -2,7 +2,7 @@
 // CONFIGURATION: Paste your deployed Google Apps Script Web App URL below
 // before deploying to Vercel. Students will not see any setup button.
 // ============================================================================
-const GOOGLE_SHEET_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwO1YOILhRfzi4DPSepxRl3YaybgEJZ2tMm8CM2xYdbGa3oOLxhF8zFIlXxQ-oAiqv9TQ/exec';
+const GOOGLE_SHEET_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyTFUAXWqS8ewHMGMY5WBrwq71YDEo4b0H4Y4IFDDjTI-M2PAoB7t4ygoqu2PYBKJYmKA/exec';
 
 const DOM = {
   setupCard: document.getElementById('setup-card'),
@@ -118,11 +118,39 @@ function attachEvents() {
   DOM.printReportButton.addEventListener('click', openPrintReport);
   DOM.themeToggle.addEventListener('click', toggleTheme);
 
+  const field = DOM.inputField;
+  field.spellcheck = false;
+  field.addEventListener('pointerdown', (event) => {
+    // Focus the field without letting the pointer choose an insertion point.
+    event.preventDefault();
+    if (!field.disabled) field.focus();
+    moveCaretToEnd();
+  });
+  field.addEventListener('focus', moveCaretToEnd);
+  field.addEventListener('click', moveCaretToEnd);
+  field.addEventListener('select', moveCaretToEnd);
+  document.addEventListener('selectionchange', () => {
+    if (document.activeElement === field) moveCaretToEnd();
+  });
+  for (const name of ['selectstart', 'dragstart', 'cut', 'contextmenu']) {
+    field.addEventListener(name, (event) => event.preventDefault());
+  }
+  field.addEventListener('beforeinput', (event) => {
+    if (state.isComposing || event.isComposing) return;
+    moveCaretToEnd();
+    const type = event.inputType || '';
+    if (['historyUndo', 'historyRedo', 'insertReplacementText', 'deleteByCut',
+      'deleteByDrag', 'insertFromDrop'].includes(type) ||
+      (state.student.mode === 'learning' && type.startsWith('delete'))) {
+      event.preventDefault();
+    }
+  });
   DOM.inputField.addEventListener('compositionstart', () => {
     state.isComposing = true;
   });
   DOM.inputField.addEventListener('compositionend', (event) => {
     state.isComposing = false;
+    moveCaretToEnd();
     handleTyping(event);
   });
   DOM.inputField.addEventListener('keydown', handleKeydown);
@@ -303,8 +331,26 @@ async function startPractice() {
   }
 }
 
+function moveCaretToEnd() {
+  const field = DOM.inputField;
+  if (state.isComposing || field.disabled) return;
+  const end = field.value.length;
+  if (field.selectionStart !== end || field.selectionEnd !== end) {
+    field.setSelectionRange(end, end);
+  }
+}
+
 function handleKeydown(event) {
   if (state.isFinished || state.isComposing || event.isComposing || event.keyCode === 229) return;
+
+  moveCaretToEnd();
+  const key = event.key;
+  const shortcut = event.ctrlKey || event.metaKey;
+  if (key.startsWith('Arrow') || ['Home', 'End', 'PageUp', 'PageDown'].includes(key) ||
+    (shortcut && !event.altKey && ['a', 'z', 'y', 'x'].includes(key.toLowerCase()))) {
+    event.preventDefault();
+    return;
+  }
 
   // Disable Backspace in Learning Mode; allow & count Backspace in Test Mode
   if (event.key === 'Backspace') {
