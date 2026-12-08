@@ -2,7 +2,7 @@
 // CONFIGURATION: Paste your deployed Google Apps Script Web App URL below
 // before deploying to Vercel. Students will not see any setup button.
 // ============================================================================
-const GOOGLE_SHEET_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyBVdPjxaJhv5CNTXNiRulun57jtFSs4sQx43coy0Y2nhIbWc2v3SOLev05k9U9UnGPWg/exec';
+const GOOGLE_SHEET_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwBBYmzHe4h8Vq9DmOoP4xg38R5iNYJzwa6oxqRsInJG-WuPUSNURlBAy5VdkdjeK6FlQ/exec';
 
 const DOM = {
   setupCard: document.getElementById('setup-card'),
