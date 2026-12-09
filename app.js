@@ -3,6 +3,7 @@
 // before deploying to Vercel. Students will not see any setup button.
 // ============================================================================
 const GOOGLE_SHEET_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyv9MuS1-cxBNRRhcDzqjzV6VjRsQgn0BgH53Z3v6hcplQsZF6EpUa5jx4yTyfxf-ElgQ/exec';
+const APP_BASE_URL = new URL('./', document.currentScript?.src || window.location.href);
 
 const DOM = {
   setupCard: document.getElementById('setup-card'),
@@ -1126,7 +1127,7 @@ function escapeHtml(value) {
 }
 
 async function fetchJson(url) {
-  const resolvedUrl = new URL(url, window.location.href).toString();
+  const resolvedUrl = new URL(url, APP_BASE_URL).toString();
   const response = await fetchWithTimeout(resolvedUrl, {}, 15000);
   if (!response.ok) {
     throw new Error(`Failed to load ${resolvedUrl}`);
