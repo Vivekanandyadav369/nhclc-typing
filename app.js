@@ -195,10 +195,10 @@ function attachEvents() {
     // Count deletions here: beforeinput also fires for Android/IME keyboards,
     // where keydown reports keyCode 229 and no usable key.
     if (
+      !state.isComposing && !event.isComposing &&
       state.student.mode === 'test' &&
       !state.isFinished &&
-      type.startsWith('delete') &&
-      !['deleteByCut', 'deleteByDrag', 'deleteCompositionText'].includes(type) &&
+      ['deleteContentBackward', 'deleteWordBackward', 'deleteSoftLineBackward', 'deleteHardLineBackward'].includes(type) &&
       field.value.length > 0
     ) {
       state.backspaceCount += 1;
@@ -294,7 +294,7 @@ async function loadLessons(language = state.language) {
 async function resolveLessonBasePath(language) {
   const candidates = language === 'english'
     ? ['english_lessions', 'lessons/english', 'lessons']
-    : ['hindi_lessions', 'lessons', 'lessons/hindi'];
+    : ['hindi_lessions', 'lessons/hindi', 'lessons'];
 
   for (const candidate of candidates) {
     try {
@@ -457,7 +457,7 @@ function handleTyping(event) {
   if (state.isComposing || event?.isComposing) {
     // Preview the IME's current word without scoring uncommitted characters.
     if (state.student.mode === 'learning') {
-      const preview = /\S+$/.exec(typedValue);
+      const preview = /\S+$/.exec(cleanWordBoundaries(typedValue));
       renderLearningAssist(preview ? preview[0] : '');
     }
     return;
@@ -472,10 +472,11 @@ function handleTyping(event) {
 
   const alignment = sameCompletedWords ? state.lastAlignment : alignCurrentInput();
   state.lastAlignment = alignment;
-  state.currentWordIndex = Math.min(alignment.nextOrigIndex, Math.max(0, state.originalWords.length - 1));
+  state.currentWordIndex = alignment.nextOrigIndex;
 
   if (
-    state.originalWords.length - state.currentWordIndex <= 15 &&
+    state.originalWords.length - state.currentWordIndex <= 1 &&
+    !sameCompletedWords &&
     state.timerSeconds > 0 &&
     state.baseText.trim() !== ''
   ) {
@@ -531,7 +532,7 @@ function extractWords(text) {
 
 function cleanWordBoundaries(text) {
   // A BOM inside a Hindi word is invisible but JavaScript treats it as whitespace.
-  return state.language === 'english' ? text : text.replace(/\uFEFF/g, '');
+  return state.language === 'english' ? text : text.replace(/[\u200B-\u200F\u2060\uFEFF]/g, '');
 }
 
 function normalizeDisplayToken(token) {
@@ -566,64 +567,72 @@ function alignWordSequences(origWords, typedWords) {
     };
   }
 
-  const windowLimit = Math.min(origWords.length, m + 60);
-  const n = windowLimit;
-  const origNorm = new Array(n);
-  const typedNorm = new Array(m);
+  // An exact common prefix is already aligned. Keep it stable on repeated words
+  // and avoid building a matrix for a correctly typed passage.
+  let prefix = 0;
+  while (prefix < m && prefix < origWords.length &&
+    normalizeForMatch(origWords[prefix]) === normalizeForMatch(typedWords[prefix])) {
+    prefix++;
+  }
+  if (prefix > 0) {
+    const tail = alignWordSequences(origWords.slice(prefix), typedWords.slice(prefix));
+    const correct = Array(prefix).fill('correct');
+    return {
+      ...tail, origStatus: correct.concat(tail.origStatus),
+      typedStatus: correct.concat(tail.typedStatus),
+      correctCount: prefix + tail.correctCount, nextOrigIndex: prefix + tail.nextOrigIndex
+    };
+  }
 
-  for (let i = 0; i < n; i++) origNorm[i] = normalizeForMatch(origWords[i]);
-  for (let j = 0; j < m; j++) typedNorm[j] = normalizeForMatch(typedWords[j]);
-
-  // Integer scores (original 2 / -1 / -1.2 scaled by 5) so math is exact.
   const MATCH = 10;
   const MISMATCH = -5;
   const GAP = -6;
 
+  // Beyond this bound even m matches plus the necessary skips score worse
+  // than m substitutions. Shorter originals are searched in full.
+  const n = Math.min(origWords.length, m + Math.floor(m * (MATCH - MISMATCH) / -GAP));
+  const origNorm = origWords.slice(0, n).map(normalizeForMatch);
+  const typedNorm = typedWords.map(normalizeForMatch);
   const cols = m + 1;
-  const dp = new Int32Array((n + 1) * cols);
+  let previous = new Int32Array(cols);
+  let current = new Int32Array(cols);
   const dir = new Uint8Array((n + 1) * cols);
 
-  for (let i = 1; i <= n; i++) {
-    dp[i * cols] = i * GAP;
-    dir[i * cols] = 2;
-  }
   for (let j = 1; j <= m; j++) {
-    dp[j] = j * GAP;
+    previous[j] = j * GAP;
     dir[j] = 3;
   }
 
+  let bestI = 0;
+  let bestScore = previous[m];
   for (let i = 1; i <= n; i++) {
     const oWord = origNorm[i - 1];
     const rowOffset = i * cols;
-    const prevRowOffset = (i - 1) * cols;
+    current[0] = i * GAP;
+    dir[rowOffset] = 2;
 
     for (let j = 1; j <= m; j++) {
       const isMatch = oWord === typedNorm[j - 1];
-      const diagScore = dp[prevRowOffset + (j - 1)] + (isMatch ? MATCH : MISMATCH);
-      const upScore = dp[prevRowOffset + j] + GAP;
-      const leftScore = dp[rowOffset + (j - 1)] + GAP;
+      const diagScore = previous[j - 1] + (isMatch ? MATCH : MISMATCH);
+      const upScore = previous[j] + GAP;
+      const leftScore = current[j - 1] + GAP;
 
       if (diagScore >= upScore && diagScore >= leftScore) {
-        dp[rowOffset + j] = diagScore;
+        current[j] = diagScore;
         dir[rowOffset + j] = 1;
       } else if (upScore >= leftScore) {
-        dp[rowOffset + j] = upScore;
+        current[j] = upScore;
         dir[rowOffset + j] = 2;
       } else {
-        dp[rowOffset + j] = leftScore;
+        current[j] = leftScore;
         dir[rowOffset + j] = 3;
       }
     }
-  }
-
-  let bestI = n;
-  let bestScore = -Infinity;
-  for (let i = 0; i <= n; i++) {
-    const score = dp[i * cols + m];
-    if (score > bestScore) {
-      bestScore = score;
+    if (current[m] > bestScore) {
+      bestScore = current[m];
       bestI = i;
     }
+    [previous, current] = [current, previous];
   }
 
   const origStatus = new Array(bestI).fill('skipped');
@@ -673,41 +682,7 @@ function alignWordSequences(origWords, typedWords) {
 }
 
 function alignCurrentInput() {
-  // A missing or additional Hindi word must not shift the rest of the lesson.
-  const align = state.student.mode === 'learning' && state.language === 'english'
-    ? alignLearningWords : alignWordSequences;
-  return align(state.originalWords, state.typedWords);
-}
-
-function alignLearningWords(origWords, typedWords) {
-  const comparedCount = Math.min(origWords.length, typedWords.length);
-  const origStatus = new Array(comparedCount);
-  const typedStatus = new Array(typedWords.length).fill('extra');
-  let correctCount = 0;
-  let incorrectCount = 0;
-
-  for (let index = 0; index < comparedCount; index += 1) {
-    const status = normalizeForMatch(origWords[index]) === normalizeForMatch(typedWords[index])
-      ? 'correct'
-      : 'incorrect';
-    origStatus[index] = status;
-    typedStatus[index] = status;
-    if (status === 'correct') {
-      correctCount += 1;
-    } else {
-      incorrectCount += 1;
-    }
-  }
-
-  return {
-    origStatus,
-    typedStatus,
-    correctCount,
-    incorrectCount,
-    skippedCount: 0,
-    extraCount: typedWords.length - comparedCount,
-    nextOrigIndex: comparedCount
-  };
+  return alignWordSequences(state.originalWords, state.typedWords);
 }
 
 function startTimer() {
@@ -839,7 +814,7 @@ function calculateMetrics(alignment = state.lastAlignment, elapsedOverride = nul
   const grossWpm = totalTypedWords > 0 ? Math.round(totalTypedWords / minutes) : 0;
 
   const denominator = Math.max(totalTypedWords, correctWordCount + incorrectWords + skippedWords + extraWords);
-  const accuracy = denominator > 0 ? Math.round((correctWordCount / denominator) * 100) : 100;
+  const accuracy = denominator > 0 ? Math.round((correctWordCount / denominator) * 100) : (state.isFinished ? 0 : 100);
   const marks = Math.round(Math.min(100, accuracy * 0.7 + (Math.min(wpm, 80) / 80) * 30));
   const completionRate =
     originalWordCount > 0
