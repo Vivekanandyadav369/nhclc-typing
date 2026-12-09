@@ -372,6 +372,7 @@ async function startPractice() {
   state.timerStarted = false;
   const minutes = state.student.mode === 'learning' ? LEARNING_MINUTES : Number(DOM.durationSelect.value);
   state.durationSeconds = minutes * 60;
+
   state.timerSeconds = state.durationSeconds;
   state.startTimestamp = 0;
   state.endTimestamp = 0;
