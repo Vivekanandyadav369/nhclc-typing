@@ -359,21 +359,30 @@ textarea {
 }
 
 .assist-sync-row {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  max-width: 600px; /* 3 cards of 192px + 2 gaps of 12px */
   gap: 12px;
-  align-items: center;
+  align-items: stretch;
   font-size: 0.98rem;
 }
 
 .assist-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 8px clamp(4px, 1vw, 12px);
   border-radius: 8px;
   background: var(--panel-solid);
   border: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+
+.assist-label {
+  color: var(--text-muted);
+  font-size: 0.82rem;
   font-weight: 600;
 }
 

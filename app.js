@@ -2,7 +2,7 @@
 // CONFIGURATION: Paste your deployed Google Apps Script Web App URL below
 // before deploying to Vercel. Students will not see any setup button.
 // ============================================================================
-const GOOGLE_SHEET_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyTFUAXWqS8ewHMGMY5WBrwq71YDEo4b0H4Y4IFDDjTI-M2PAoB7t4ygoqu2PYBKJYmKA/exec';
+const GOOGLE_SHEET_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyv9MuS1-cxBNRRhcDzqjzV6VjRsQgn0BgH53Z3v6hcplQsZF6EpUa5jx4yTyfxf-ElgQ/exec';
 
 const DOM = {
   setupCard: document.getElementById('setup-card'),
@@ -54,10 +54,42 @@ const DOM = {
 };
 
 const DEFAULT_DURATION_MINUTES = '15';
+const LEARNING_MINUTES = 13;
+const SAVE_BUTTON_LABEL = 'Save';
 const STORAGE_KEYS = {
   theme: 'nhclc_typing_theme',
   reportData: 'typingReportData'
 };
+
+// localStorage can throw (private mode, blocked storage, quota). Never let it break the app.
+const safeStorage = {
+  get(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  },
+  set(key, value) {
+    try {
+      localStorage.setItem(key, value);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+};
+
+// fetch that gives up after `ms` milliseconds so buttons never stay stuck.
+async function fetchWithTimeout(url, options = {}, ms = 15000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 const state = {
   lessons: [],
@@ -80,7 +112,7 @@ const state = {
   isFinished: false,
   isSavingSheet: false,
   lastReportData: null,
-  theme: localStorage.getItem(STORAGE_KEYS.theme) || 'day',
+  theme: safeStorage.get(STORAGE_KEYS.theme) || 'day',
   student: {
     name: '',
     roll: '',
@@ -89,17 +121,38 @@ const state = {
   language: 'english'
 };
 
-init();
+let lessonLoadToken = 0;
+
+init().catch((error) => console.error('Init failed:', error));
 
 async function init() {
   attachEvents();
+  syncDurationControl();
   applyTheme(state.theme);
   state.language = DOM.languageSelect.value || state.language;
   await loadLessons(state.language);
   updateStartButtonState();
 }
 
+function syncDurationControl() {
+  const select = DOM.durationSelect;
+  const learning = DOM.modeSelect.value === 'learning';
+  const fixedOption = select.querySelector('[data-learning-duration]');
+  if (learning && !fixedOption) {
+    select.dataset.testMinutes = select.value || DEFAULT_DURATION_MINUTES;
+    const option = new Option(LEARNING_MINUTES + ' Minutes', String(LEARNING_MINUTES));
+    option.dataset.learningDuration = 'true';
+    select.add(option);
+    option.selected = true;
+  } else if (!learning && fixedOption) {
+    fixedOption.remove();
+    select.value = select.dataset.testMinutes || DEFAULT_DURATION_MINUTES;
+  }
+  select.disabled = learning;
+}
+
 function attachEvents() {
+  DOM.modeSelect.addEventListener('change', syncDurationControl);
   [DOM.nameInput, DOM.rollInput, DOM.languageSelect, DOM.lessonSelect, DOM.modeSelect].forEach((element) => {
     element.addEventListener('input', updateStartButtonState);
     element.addEventListener('change', updateStartButtonState);
@@ -136,9 +189,22 @@ function attachEvents() {
     field.addEventListener(name, (event) => event.preventDefault());
   }
   field.addEventListener('beforeinput', (event) => {
+    const type = event.inputType || '';
+
+    // Count deletions here: beforeinput also fires for Android/IME keyboards,
+    // where keydown reports keyCode 229 and no usable key.
+    if (
+      state.student.mode === 'test' &&
+      !state.isFinished &&
+      type.startsWith('delete') &&
+      !['deleteByCut', 'deleteByDrag', 'deleteCompositionText'].includes(type) &&
+      field.value.length > 0
+    ) {
+      state.backspaceCount += 1;
+    }
+
     if (state.isComposing || event.isComposing) return;
     moveCaretToEnd();
-    const type = event.inputType || '';
     if (['historyUndo', 'historyRedo', 'insertReplacementText', 'deleteByCut',
       'deleteByDrag', 'insertFromDrop'].includes(type) ||
       (state.student.mode === 'learning' && type.startsWith('delete'))) {
@@ -170,7 +236,7 @@ function updateStartButtonState() {
 
 function toggleTheme() {
   state.theme = state.theme === 'day' ? 'night' : 'day';
-  localStorage.setItem(STORAGE_KEYS.theme, state.theme);
+  safeStorage.set(STORAGE_KEYS.theme, state.theme);
   applyTheme(state.theme);
 }
 
@@ -181,8 +247,12 @@ function applyTheme(theme) {
 }
 
 async function loadLessons(language = state.language) {
+  const token = ++lessonLoadToken;
   state.language = language;
+  state.lessons = [];
+  DOM.lessonSelect.innerHTML = '<option value="">Loading lessons...</option>';
   DOM.envWarning?.classList.add('hidden');
+  updateStartButtonState();
 
   try {
     const basePath = await resolveLessonBasePath(language);
@@ -191,22 +261,22 @@ async function loadLessons(language = state.language) {
     }
 
     const manifest = await fetchJson(`${basePath}/manifest.json`);
-    const lessonFiles = manifest.lessons || [];
-    const loadedLessons = [];
-
-    for (const lessonEntry of lessonFiles) {
-      const lessonData = await fetchJson(`${basePath}/${lessonEntry.file}`);
-      loadedLessons.push({
-        id: lessonEntry.id,
-        title: lessonEntry.title,
-        file: lessonEntry.file,
+    const entries = (manifest.lessons || []).filter((entry) => entry && entry.id != null && entry.file);
+    const loadedLessons = await Promise.all(entries.map(async (entry) => {
+      const lessonData = await fetchJson(`${basePath}/${entry.file}`);
+      return {
+        id: String(entry.id),
+        title: entry.title,
+        file: entry.file,
         text: lessonData.text || lessonData.content || ''
-      });
-    }
+      };
+    }));
 
+    if (token !== lessonLoadToken) return; // a newer load superseded this one
     state.lessons = loadedLessons;
     renderLessonOptions();
   } catch (error) {
+    if (token !== lessonLoadToken) return;
     console.error('Unable to load lessons:', error);
     state.lessons = [];
     DOM.lessonSelect.innerHTML = '<option value="">Lessons unavailable</option>';
@@ -215,6 +285,8 @@ async function loadLessons(language = state.language) {
         'Cannot load lesson JSON files via file:// due to browser security. Please run via Live Server or Vercel.';
       DOM.envWarning.classList.remove('hidden');
     }
+  } finally {
+    if (token === lessonLoadToken) updateStartButtonState();
   }
 }
 
@@ -247,8 +319,10 @@ function renderLessonOptions() {
 }
 
 async function startPractice() {
-  const selectedLesson = state.lessons.find((lesson) => lesson.id === DOM.lessonSelect.value);
-  if (!selectedLesson) {
+  if (DOM.startButton.disabled) return;
+
+  const selectedLesson = state.lessons.find((lesson) => String(lesson.id) === DOM.lessonSelect.value);
+  if (!selectedLesson || extractWords(selectedLesson.text).length === 0) {
     alert('Please select a valid lesson.');
     return;
   }
@@ -258,26 +332,26 @@ async function startPractice() {
   if (webhookUrl) {
     DOM.startButton.disabled = true;
     DOM.startButton.textContent = 'Verifying Roll No...';
+    let check;
     try {
-      const res = await fetch(`${webhookUrl}?action=verifyRoll&roll=${encodeURIComponent(roll)}`);
-      const check = await res.json();
-      if (!check.allowed) {
-        alert(check.message || 'Only Active students listed in Student Record can start typing.');
-        DOM.startButton.textContent = 'Start Practice';
-        updateStartButtonState();
-        return;
-      }
-      if (check.student && check.student.name) {
-        DOM.nameInput.value = check.student.name;
-      }
+      const res = await fetchWithTimeout(
+        `${webhookUrl}?action=verifyRoll&roll=${encodeURIComponent(roll)}`, {}, 15000);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      check = await res.json();
     } catch {
       alert('Unable to verify Roll Number. Please check internet connection.');
+      return;
+    } finally {
       DOM.startButton.textContent = 'Start Practice';
       updateStartButtonState();
+    }
+    if (!check || !check.allowed) {
+      alert((check && check.message) || 'Only Active students listed in Student Record can start typing.');
       return;
     }
-    DOM.startButton.textContent = 'Start Practice';
-    updateStartButtonState();
+    if (check.student && check.student.name) {
+      DOM.nameInput.value = check.student.name;
+    }
   }
 
   state.student.name = DOM.nameInput.value.trim();
@@ -296,7 +370,8 @@ async function startPractice() {
   state.isComposing = false;
   state.lastReportData = null;
   state.timerStarted = false;
-  state.durationSeconds = Number(DOM.durationSelect.value) * 60;
+  const minutes = state.student.mode === 'learning' ? LEARNING_MINUTES : Number(DOM.durationSelect.value);
+  state.durationSeconds = minutes * 60;
   state.timerSeconds = state.durationSeconds;
   state.startTimestamp = 0;
   state.endTimestamp = 0;
@@ -325,7 +400,7 @@ async function startPractice() {
 
   if (state.student.mode === 'learning') {
     highlightWordStates();
-    renderLearningAssist('Start typing to begin the countdown.');
+    renderLearningAssist();
   } else {
     DOM.assistCard.innerHTML = '<strong>Test mode</strong><div>No live assistance during the test.</div>';
   }
@@ -344,7 +419,7 @@ function handleKeydown(event) {
   if (state.isFinished || state.isComposing || event.isComposing || event.keyCode === 229) return;
 
   moveCaretToEnd();
-  const key = event.key;
+  const key = event.key || '';
   const shortcut = event.ctrlKey || event.metaKey;
   if (key.startsWith('Arrow') || ['Home', 'End', 'PageUp', 'PageDown'].includes(key) ||
     (shortcut && !event.altKey && ['a', 'z', 'y', 'x'].includes(key.toLowerCase()))) {
@@ -352,17 +427,14 @@ function handleKeydown(event) {
     return;
   }
 
-  // Disable Backspace in Learning Mode; allow & count Backspace in Test Mode
-  if (event.key === 'Backspace') {
-    if (state.student.mode === 'learning') {
-      event.preventDefault();
-      return;
-    }
-    state.backspaceCount += 1;
+  // Backspace is blocked in Learning Mode. In Test Mode it is allowed and
+  // counted in the beforeinput handler (which also covers Android/IME).
+  if (key === 'Backspace') {
+    if (state.student.mode === 'learning') event.preventDefault();
     return;
   }
 
-  if (event.key === 'Enter' && !state.isComposing) {
+  if (key === 'Enter' && !state.isComposing) {
     event.preventDefault();
     const start = DOM.inputField.selectionStart;
     const end = DOM.inputField.selectionEnd;
@@ -382,6 +454,11 @@ function handleTyping(event) {
   }
 
   if (state.isComposing || event?.isComposing) {
+    // Preview the IME's current word without scoring uncommitted characters.
+    if (state.student.mode === 'learning') {
+      const preview = /\S+$/.exec(typedValue);
+      renderLearningAssist(preview ? preview[0] : '');
+    }
     return;
   }
 
@@ -496,12 +573,13 @@ function alignWordSequences(origWords, typedWords) {
   for (let i = 0; i < n; i++) origNorm[i] = normalizeForMatch(origWords[i]);
   for (let j = 0; j < m; j++) typedNorm[j] = normalizeForMatch(typedWords[j]);
 
-  const MATCH = 2;
-  const MISMATCH = -1;
-  const GAP = -1.2;
+  // Integer scores (original 2 / -1 / -1.2 scaled by 5) so math is exact.
+  const MATCH = 10;
+  const MISMATCH = -5;
+  const GAP = -6;
 
   const cols = m + 1;
-  const dp = new Float32Array((n + 1) * cols);
+  const dp = new Int32Array((n + 1) * cols);
   const dir = new Uint8Array((n + 1) * cols);
 
   for (let i = 1; i <= n; i++) {
@@ -720,37 +798,28 @@ function scrollCurrentWord(index) {
   }
 }
 
-function renderLearningAssist(message) {
+function renderLearningAssist(partial = state.currentPartialWord) {
   if (state.student.mode !== 'learning') return;
 
-  if (message) {
-    DOM.assistCard.innerHTML = `<strong>Learning assistance</strong><div>${escapeHtml(message)}</div>`;
-    return;
+  const current = state.originalWords[state.currentWordIndex] || '';
+  const next = state.originalWords[state.currentWordIndex + 1] || '';
+  let typingClass = '';
+  if (partial && !state.isComposing) {
+    if (normalizeForMatch(current).startsWith(normalizeForMatch(partial))) {
+      typingClass = 'match';
+    } else if (state.language === 'english') {
+      typingClass = 'typo';
+    }
   }
 
-  const currentWord = state.originalWords[state.currentWordIndex] || '';
-  const nextWord = state.originalWords[state.currentWordIndex + 1] || '';
-  const partial = state.currentPartialWord;
-  const isPrefixMatch =
-    partial === '' ||
-    normalizeForMatch(currentWord).startsWith(normalizeForMatch(partial));
-
-  // Hindi input methods may reorder a matra before the word is committed.
-  const partialClass = isPrefixMatch ? 'match' : state.language === 'english' ? 'typo' : '';
-  const partialBadge = partial
-    ? `<span class="assist-chip ${partialClass}">Typing: ${escapeHtml(partial)}</span>`
-    : `<span class="assist-chip">Ready for word #${state.currentWordIndex + 1}</span>`;
-
-  const nextBadge = nextWord
-    ? `<span class="assist-chip">Next: ${escapeHtml(nextWord)}</span>`
-    : '';
-
+  const card = (label, word, status = '') =>
+    `<div class="assist-chip ${status}"><span class="assist-label">${label}</span><b>${escapeHtml(word || '—')}</b></div>`;
   DOM.assistCard.innerHTML = `
     <strong>Live Word Sync</strong>
     <div class="assist-sync-row">
-      <span class="assist-chip">Target: <b>${escapeHtml(currentWord)}</b></span>
-      ${partialBadge}
-      ${nextBadge}
+      ${card('Target', current)}
+      ${card('Typing', partial, typingClass)}
+      ${card('Next', next)}
     </div>
   `;
 }
@@ -812,6 +881,23 @@ function updateStats(alignment = state.lastAlignment) {
   DOM.progressFill.style.width = `${metrics.completionRate}%`;
 }
 
+function generateReportId(now) {
+  const date =
+    now.getFullYear() +
+    String(now.getMonth() + 1).padStart(2, '0') +
+    String(now.getDate()).padStart(2, '0');
+  let rand;
+  try {
+    rand = Array.from(
+      crypto.getRandomValues(new Uint8Array(4)),
+      (b) => b.toString(16).padStart(2, '0')
+    ).join('').toUpperCase();
+  } catch {
+    rand = Math.random().toString(16).slice(2, 10).toUpperCase().padEnd(8, '0');
+  }
+  return `TTR-${date}-${rand}`;
+}
+
 function finishTest(isTimeout = false) {
   if (state.isFinished) return;
   state.isFinished = true;
@@ -833,13 +919,7 @@ function finishTest(isTimeout = false) {
 
   const metrics = calculateMetrics(finalAlignment, Math.max(1, elapsed));
   const now = new Date();
-  const reportId =
-    'TTR-' +
-    now.getFullYear() +
-    String(now.getMonth() + 1).padStart(2, '0') +
-    String(now.getDate()).padStart(2, '0') +
-    '-' +
-    String(Math.floor(Math.random() * 9000) + 1000);
+  const reportId = generateReportId(now);
 
   state.lastReportData = {
     report_id: reportId,
@@ -864,7 +944,7 @@ function finishTest(isTimeout = false) {
     completion_rate: metrics.completionRate
   };
 
-  localStorage.setItem(STORAGE_KEYS.reportData, JSON.stringify(state.lastReportData));
+  safeStorage.set(STORAGE_KEYS.reportData, JSON.stringify(state.lastReportData));
 
   DOM.studentNameResult.textContent = state.lastReportData.student_name;
   DOM.studentRollResult.textContent = state.lastReportData.roll_number;
@@ -887,7 +967,7 @@ function finishTest(isTimeout = false) {
 
   if (DOM.saveSheetButton) {
     DOM.saveSheetButton.disabled = false;
-    DOM.saveSheetButton.textContent = 'Save';
+    DOM.saveSheetButton.textContent = SAVE_BUTTON_LABEL;
   }
   DOM.sheetSaveStatus?.classList.add('hidden');
 
@@ -909,14 +989,14 @@ function renderAlignedWords(words, statuses) {
 
 function openPrintReport() {
   if (state.lastReportData) {
-    localStorage.setItem(STORAGE_KEYS.reportData, JSON.stringify(state.lastReportData));
+    safeStorage.set(STORAGE_KEYS.reportData, JSON.stringify(state.lastReportData));
   }
   window.open('./report.html', '_blank');
 }
 
 // ==========================================================================
 // Google Sheet Integration (URL configured in GOOGLE_SHEET_WEBAPP_URL above)
-// Same Roll Number on the same day overwrites the previous saved entry.
+// The server confirms the save or returns the applicable daily limit.
 // ==========================================================================
 async function saveResultToGoogleSheet() {
   if (!state.lastReportData || state.isSavingSheet) return;
@@ -942,43 +1022,26 @@ async function saveResultToGoogleSheet() {
   };
 
   try {
-    const response = await fetch(webhookUrl, {
+    const response = await fetchWithTimeout(webhookUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(payload)
-    });
+    }, 20000);
     const result = await response.json();
-    if (result && result.ok) {
-      const msg = result.updated
-        ? `Updated today's saved result for Roll No ${state.lastReportData.roll_number}!`
-        : `Saved to Google Sheet successfully! (Report ID: ${state.lastReportData.report_id})`;
-      DOM.saveSheetButton.textContent = '✅ Saved to Sheet';
-      showStatus(DOM.sheetSaveStatus, 'success', msg);
-    } else {
-      throw new Error(result?.error || 'Apps Script returned an error.');
+    if (!response.ok || result?.ok !== true) {
+      showStatus(DOM.sheetSaveStatus, 'error', result?.error || 'The server could not save this report.');
+      DOM.saveSheetButton.textContent = SAVE_BUTTON_LABEL;
+      return;
     }
-  } catch (error) {
-    try {
-      await fetch(webhookUrl, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      });
-      DOM.saveSheetButton.textContent = '✅ Sent to Sheet';
-      showStatus(
-        DOM.sheetSaveStatus,
-        'success',
-        `Result sent to Google Sheet for Roll No ${state.lastReportData.roll_number}!`
-      );
-    } catch (fallbackError) {
-      showStatus(
-        DOM.sheetSaveStatus,
-        'error',
-        `Could not save to Google Sheet: ${error.message || fallbackError.message}`
-      );
-      DOM.saveSheetButton.textContent = '💾 Save to Google Sheet';
-    }
+    const message = result.already_saved
+      ? `This report is already saved (Report ID: ${payload.report_id}).`
+      : `Saved to Google Sheet (Report ID: ${payload.report_id}).`;
+    DOM.saveSheetButton.textContent = '✅ Saved to Sheet';
+    showStatus(DOM.sheetSaveStatus, 'success', message);
+  } catch {
+    showStatus(DOM.sheetSaveStatus, 'error',
+      'Could not confirm the save. Check your connection and retry the same report.');
+    DOM.saveSheetButton.textContent = SAVE_BUTTON_LABEL;
   } finally {
     state.isSavingSheet = false;
     DOM.saveSheetButton.disabled = false;
@@ -1035,6 +1098,7 @@ function resetSession() {
   DOM.languageSelect.value = state.language;
   DOM.lessonSelect.value = '';
   DOM.modeSelect.value = '';
+  syncDurationControl();
   DOM.durationSelect.value = DEFAULT_DURATION_MINUTES;
   DOM.timerDisplay.textContent = formatTime(Number(DEFAULT_DURATION_MINUTES) * 60);
   DOM.wpmDisplay.textContent = '0 WPM';
@@ -1063,7 +1127,7 @@ function escapeHtml(value) {
 
 async function fetchJson(url) {
   const resolvedUrl = new URL(url, window.location.href).toString();
-  const response = await fetch(resolvedUrl);
+  const response = await fetchWithTimeout(resolvedUrl, {}, 15000);
   if (!response.ok) {
     throw new Error(`Failed to load ${resolvedUrl}`);
   }
