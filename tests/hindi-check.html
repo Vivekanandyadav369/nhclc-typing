@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="hi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hindi typing check</title>
+<style>
+body{max-width:640px;margin:8vh auto;padding:1em;font:18px/1.6 system-ui;color:#183451}
+input{display:block;width:100%;box-sizing:border-box;font-size:24px;padding:10px;border:1px solid #789;border-radius:6px}
+output{display:block;margin:1em 0;padding:1em;background:#eef3f8;font-weight:bold}
+small{display:block;overflow-wrap:anywhere;color:#456;margin-bottom:1em}
+</style>
+<h1>Hindi शब्द जाँच</h1>
+<p>ऊपर Lesson का शब्द डालें और नीचे अपने keyboard से वही शब्द लिखें। जाँच इसी पेज पर होती है।</p>
+<label>Lesson का शब्द<input id="target" value="माँ" spellcheck="false"></label>
+<small id="a"></small>
+<label>आपकी Typing<input id="typed" spellcheck="false"></label>
+<small id="b"></small>
+<output aria-live="polite">इस पेज को Live Server से खोलें।</output>
+<script type="module">
+import {hindiHint} from '../modules/hindi.js';
+import {state} from '../modules/state.js';
+import {extractWords, normalizeForMatch} from '../modules/words.js';
+state.language='hindi';
+const get=id=>document.getElementById(id);
+const out=document.querySelector('output');
+function check(){
+ const [left,right]=['target','typed'].map((id,i)=>{
+   const text=get(id).value;
+   get(i?'b':'a').textContent=Array.from(text,c=>'U+'+c.codePointAt(0).toString(16).toUpperCase().padStart(4,'0')).join(' ');
+   return extractWords(text).map(normalizeForMatch);
+ });
+ out.textContent=left.length!==1||right.length!==1?'दोनों जगह एक-एक शब्द लिखें।':
+ left[0]===right[0]?'सही मिलान':hindiHint(left[0],right[0]);
+}
+document.addEventListener('input',e=>{if(!e.isComposing) check()});
+document.addEventListener('compositionend',check);
+check();
+</script>
+</html>

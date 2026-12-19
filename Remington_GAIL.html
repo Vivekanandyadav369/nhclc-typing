@@ -1,0 +1,107 @@
+<!doctype html><html lang="hi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NHCLC • Remington GAIL</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1040px;padding:22px;color:#152f47;font:17px/1.55 system-ui,"Nirmala UI",sans-serif;background:#f5f7fa}h1{font-size:clamp(25px,5vw,39px);margin:5px 0}header{color:#126a61;font-size:14px;font-weight:bold}section,details{padding:16px;background:white;border:1px solid #d3dfe7;border-radius:12px;margin:14px 0}section{border-top:5px solid #0c746b}input,button,select{font:inherit;color:inherit;border:1px solid #a7bcc9;padding:8px 12px;border-radius:7px;background:white;max-width:100%}button,summary{cursor:pointer;color:#046761;font-weight:600}button:hover{background:#dff4ee}input{width:100%}#entry{font-size:24px}#goal{font-size:32px}#msg{color:#913718}kbd{display:inline-block;background:#eff4f9;padding:1px 6px;font:600 15px/1.65 monospace;border:1px solid #cbd8e5;border-radius:5px}small{display:block;color:#47627b;overflow-wrap:anywhere}table{width:100%;border-collapse:collapse;background:white;text-align:left}td,th{padding:9px;border-bottom:1px solid #dae4ea}th{background:#183951;color:white}td button{font-size:21px}nav{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}nav input{flex:1;min-width:155px}a{color:#05635d}h2{font-size:21px;margin:18px 0 6px}p{margin:8px 0}
+@media print{body{background:white;font-size:11pt;padding:0}nav,section,details,header button,#count{display:none}td,th,kbd,td button{padding:2px;color:black;background:white;border:none;font-size:11pt}tr,h2{break-inside:avoid}h2{break-after:avoid}thead{display:table-header-group}table{page-break-before:auto}}
+</style>
+<header>NHCLC • TARSARAI　 /　 HINDI INDIC INPUT 3</header>
+<h1>Remington GAIL अभ्यास</h1>
+<p>Windows में Hindi Indic Input 3 खोलकर Hindi Remington (GAIL) चुनें। Caps Lock बंद रखें। <b>→</b> पर अगली key दबाएँ। <b>Shift+</b> पर दोनों keys एक साथ दबाएँ। Keys पहले कॉलम के अक्षर या शब्द के लिए हैं। आखिरी कॉलम उसका उदाहरण है।</p>
+<p><b>पहला पाठ</b>　कि के लिए पहले f फिर d दबाएँ। क्र में d के बाद z, कृ में d के बाद = और कर्म में d फिर e फिर Shift+Z दबाएँ। दो व्यंजन जोड़ने के लिए पहले व्यंजन के बाद Shift+= और फिर दूसरा व्यंजन दबाएँ। आधा अक्षर पहले से बना हो तो दोबारा हलंत न लगाएँ।</p>
+<p><b>¹ चंद्रबिंदु</b>　पहले कँ के लिए d → Shift+W → a जाँचें। मा पर यही क्रम लगाने से मॉं आ सकता है। ¹ वाले स्थान पर असली ँ चाहिए। नीचे विकल्प देखें।</p>
+<details open><summary>माँ कैसे जाँचें और गलती कैसे समझाएँ</summary>
+<p>e → k से मा बनाइए। अगर Shift+W से मॉ बनता है तो आगे a से मॉं बनेगा। यहाँ ॉ (U+0949) और ं (U+0902) हैं। सही माँ में ा (U+093E) और ँ (U+0901) हैं। खाली जगह से ये चिह्न नहीं बदलते।</p>
+<p>यदि काम में दूसरा layout इस्तेमाल करने की अनुमति है तो मा के बाद Windows में Devanagari InScript चुनें और Shift+X दबाएँ। फिर GAIL पर लौटें। यह InScript की key है। केवल GAIL वाली परीक्षा में layout न बदलें।</p>
+<p>MS Word में अलग विकल्प है। मा के बाद अंग्रेज़ी अंकों में 0901 लिखें, केवल चार अंक चुनें और Alt+X दबाएँ। यह Word का विकल्प है। Browser में इसे GAIL shortcut न मानें।</p></details>
+<section id="practice">
+<header>अपना keyboard जाँचें　•　नीचे कोई भी अक्षर चुनें</header>
+<b id="goal"></b>　<span id="steps"></span>
+<p id="note"></p>
+<input id="entry" aria-label="अपनी टाइपिंग" placeholder="यहाँ टाइप करें" autocomplete="off" spellcheck="false">
+<small id="codes"></small><p id="msg" aria-live="polite"></p>
+<button id="again">दोबारा लिखें</button> <button id="next">अगला अभ्यास →</button>
+</section>
+<nav><input id="find" placeholder="जैसे क्ष, द्ध, कर्म या पुस्तक" aria-label="खोजें"><select id="filter" aria-label="वर्ग"><option value="">सभी वर्ग</option></select><button onclick="window.print()">Print / PDF</button></nav>
+<small id="count"></small><div id="list"></div>
+<p>खोज में बिना मात्रा का नया संयुक्ताक्षर जैसे द्ग्र लिखें। जिन व्यंजनों की keys यहाँ उपलब्ध हैं, उनके लिए जोड़ने का क्रम भी दिखेगा। नया जोड़ समझने के लिए उसे व्यंजन + हलंत + व्यंजन में बाँटें। जैसे द् + भ = द्भ और ष् + ट् + र = ष्ट्र। सीधे shortcut की जगह कुछ पंक्तियों में पूरा क्रम दिया है। आधे अक्षर की जाँच अगला व्यंजन जोड़कर भी करें।</p>
+<small>संदर्भ • <a href="https://mpforest.gov.in/img/files/Hindi_Indic_Input_3_Use_Guide.pdf#page=6">Hindi Indic Input 3 §4.2</a> · <a href="https://mangaltyper.com/blog/mangal-font-remington-gail-full-typing-guide">GAIL keys</a> · <a href="https://unicode.org/cldr/cldr-aux/charts/37/keyboards/layouts/hi.html">InScript</a> · <a href="https://support.microsoft.com/en-us/word/insert-ascii-or-unicode-character-codes-in-word">Word</a></small>
+<script>
+// Match committed Unicode, never emulate the Windows IME or repair spelling.
+// Keep hyphens, dashes, nasal marks and vowel order distinct.
+function cleanHindi(text) {
+  return text.replace(/[\u200B-\u200F\u2060\uFEFF]/gu,'');
+}
+function hindiKey(text) {
+  return cleanHindi(text).normalize('NFC');
+}
+function hindiHint(target,typed) {
+  const a=hindiKey(target), b=hindiKey(typed);
+  if(a===b)return '';
+  if(a.includes('ाँ')&&b.includes('ॉं'))return 'ा + ँ चाहिए। आपने ॉ + ं लिखा है। मा के बाद Shift+W से मॉ बन सकता है।';
+  if(a.includes('ँ')&&!b.includes('ँ'))return 'चंद्रबिंदु ँ (U+0901) जाँचें। अनुस्वार ं अलग है।';
+  if(a.includes('-')&&!b.includes('-'))return 'हाइफ़न के लिए Shift+5 दबाएँ।';
+  if(a.includes('़')&&!b.includes('़'))return 'नुक्ता जाँचें। Esc के नीचे वाली key दबाएँ।';
+  const i=[...a].findIndex((c,j)=>c!==[...b][j]);
+  const show=c=>c?'U+'+c.codePointAt(0).toString(16).toUpperCase().padStart(4,'0'):'समाप्त';
+  const j=i<0?[...a].length:i;
+  return 'पहला अंतर • लक्ष्य '+show([...a][j])+' / आपकी टाइपिंग '+show([...b][j]);
+}
+
+const rows=[["चिह्न और मात्राएँ", "माँ", ["e", "k", "ँ ¹"], "म+ा+ँ"], ["चिह्न और मात्राएँ", "हाँ", ["g", "k", "ँ ¹"], "ह+ा+ँ"], ["चिह्न और मात्राएँ", "आँख", ["v", "k", "ँ ¹", "[", "k"], "आ+ँ+ख"], ["चिह्न और मात्राएँ", "चाँद", ["p", "k", "ँ ¹", "n"], "च+ा+ँ"], ["चिह्न और मात्राएँ", "गाँव", ["x", "k", "ँ ¹", "o"], "ग+ा+ँ"], ["चिह्न और मात्राएँ", "हूँ", ["g", "w", "ँ ¹"], "ह+ू+ँ"], ["चिह्न और मात्राएँ", "हँस", ["g", "Shift+W", "a", "l"], "ह+ँ+स"], ["चिह्न और मात्राएँ", "हंस", ["g", "a", "l"], "ह+ं+स"], ["चिह्न और मात्राएँ", "दिन-रात", ["f", "n", "u", "Shift+5", "j", "k", "r"], "हाइफ़न"], ["चिह्न और मात्राएँ", "-", ["Shift+5"], "हाइफ़न"], ["चिह्न और मात्राएँ", "।", ["Shift+1"], "पूर्णविराम"], ["चिह्न और मात्राएँ", ",", ["]"], "अल्पविराम"], ["चिह्न और मात्राएँ", ".", ["Shift+-"], "बिंदु"], ["चिह्न और मात्राएँ", "क्", ["d", "Shift+="], "हलंत"], ["चिह्न और मात्राएँ", "का", ["d", "k"], "काम"], ["चिह्न और मात्राएँ", "कि", ["f", "d"], "किताब"], ["चिह्न और मात्राएँ", "की", ["d", "h"], "कीमत"], ["चिह्न और मात्राएँ", "कु", ["d", "q"], "कुल"], ["चिह्न और मात्राएँ", "कू", ["d", "w"], "कूलर"], ["चिह्न और मात्राएँ", "कृ", ["d", "="], "कृपा"], ["चिह्न और मात्राएँ", "के", ["d", "s"], "केला"], ["चिह्न और मात्राएँ", "कै", ["d", "Shift+S"], "कैसा"], ["चिह्न और मात्राएँ", "को", ["d", "k", "s"], "कोना"], ["चिह्न और मात्राएँ", "कौ", ["d", "k", "Shift+S"], "कौन"], ["चिह्न और मात्राएँ", "कं", ["d", "a"], "कंगन"], ["चिह्न और मात्राएँ", "कॉ", ["d", "k", "Shift+W"], "कॉपी"], ["स्वर", "अ", ["v"], "अनार"], ["स्वर", "आ", ["v", "k"], "आम"], ["स्वर", "इ", ["b"], "इधर"], ["स्वर", "ई", ["b", "Shift+Z"], "ईख"], ["स्वर", "उ", ["m"], "उधर"], ["स्वर", "ऊ", ["m", "Shift+Q"], "ऊन"], ["स्वर", "ऋ", ["Shift+0"], "ऋषि"], ["स्वर", "ए", [","], "एक"], ["स्वर", "ऐ", [",", "s"], "ऐनक"], ["स्वर", "ओ", ["v", "k", "s"], "ओर"], ["स्वर", "औ", ["v", "k", "Shift+S"], "और"], ["व्यंजन", "क", ["d"], "एक बार दबाएँ"], ["व्यंजन", "ख", ["[", "k"], "अंतिम k आधे अक्षर को पूरा करता है"], ["व्यंजन", "ग", ["x"], "एक बार दबाएँ"], ["व्यंजन", "घ", ["Shift+/", "k"], "अंतिम k आधे अक्षर को पूरा करता है"], ["व्यंजन", "च", ["p"], "एक बार दबाएँ"], ["व्यंजन", "छ", ["Shift+N"], "एक बार दबाएँ"], ["व्यंजन", "ज", ["t"], "एक बार दबाएँ"], ["व्यंजन", "झ", ["Shift+."], "एक बार दबाएँ"], ["व्यंजन", "ट", ["Shift+V"], "एक बार दबाएँ"], ["व्यंजन", "ठ", ["Shift+B"], "एक बार दबाएँ"], ["व्यंजन", "ड", ["Shift+M"], "एक बार दबाएँ"], ["व्यंजन", "ढ", ["Shift+,"], "एक बार दबाएँ"], ["व्यंजन", "ण", [".", "k"], "अंतिम k आधे अक्षर को पूरा करता है"], ["व्यंजन", "त", ["r"], "एक बार दबाएँ"], ["व्यंजन", "थ", ["Shift+F", "k"], "अंतिम k आधे अक्षर को पूरा करता है"], ["व्यंजन", "द", ["n"], "एक बार दबाएँ"], ["व्यंजन", "ध", ["/", "k"], "अंतिम k आधे अक्षर को पूरा करता है"], ["व्यंजन", "न", ["u"], "एक बार दबाएँ"], ["व्यंजन", "प", ["i"], "एक बार दबाएँ"], ["व्यंजन", "फ", ["i", "Shift+Q"], "प + पूँछ"], ["व्यंजन", "ब", ["c"], "एक बार दबाएँ"], ["व्यंजन", "भ", ["Shift+H", "k"], "अंतिम k आधे अक्षर को पूरा करता है"], ["व्यंजन", "म", ["e"], "एक बार दबाएँ"], ["व्यंजन", "य", [";"], "एक बार दबाएँ"], ["व्यंजन", "र", ["j"], "एक बार दबाएँ"], ["व्यंजन", "ल", ["y"], "एक बार दबाएँ"], ["व्यंजन", "व", ["o"], "एक बार दबाएँ"], ["व्यंजन", "श", ["'", "k"], "अंतिम k आधे अक्षर को पूरा करता है"], ["व्यंजन", "ष", ["Shift+'", "k"], "अंतिम k आधे अक्षर को पूरा करता है"], ["व्यंजन", "स", ["l"], "एक बार दबाएँ"], ["व्यंजन", "ह", ["g"], "एक बार दबाएँ"], ["नुक्ता", "क़", ["d", "Esc के नीचे की key"], "क + ़"], ["नुक्ता", "ख़", ["[", "k", "Esc के नीचे की key"], "ख + ़"], ["नुक्ता", "ग़", ["x", "Esc के नीचे की key"], "ग + ़"], ["नुक्ता", "ज़", ["t", "Esc के नीचे की key"], "ज + ़"], ["नुक्ता", "ड़", ["Shift+M", "Esc के नीचे की key"], "ड + ़"], ["नुक्ता", "ढ़", ["Shift+,", "Esc के नीचे की key"], "ढ + ़"], ["नुक्ता", "फ़", ["i", "Shift+Q", "Esc के नीचे की key"], "फ + ़"], ["प्रमुख संयुक्ताक्षर", "क्ष", ["Shift+[", "k"], "क्षमा"], ["प्रमुख संयुक्ताक्षर", "त्र", ["Shift+9"], "त्रिशूल"], ["प्रमुख संयुक्ताक्षर", "ज्ञ", ["Shift+K"], "ज्ञान"], ["प्रमुख संयुक्ताक्षर", "श्र", ["Shift+J"], "श्रम"], ["प्रमुख संयुक्ताक्षर", "द्ध", ["n", "Shift+=", "/", "k"], "बुद्धि"], ["प्रमुख संयुक्ताक्षर", "द्व", ["n", "Shift+=", "o"], "द्वार"], ["र के रूप", "क्र", ["d", "z"], "क्रम"], ["र के रूप", "प्र", ["i", "z"], "प्रयास"], ["र के रूप", "ग्र", ["x", "z"], "ग्रह"], ["र के रूप", "गृ", ["x", "="], "गृह"], ["र के रूप", "हृ", ["g", "="], "हृदय"], ["र के रूप", "ह्र", ["g", "z"], "ह्रास"], ["र के रूप", "कर्म", ["d", "e", "Shift+Z"], "क+र्+म"], ["र के रूप", "धर्म", ["/", "k", "e", "Shift+Z"], "ध+र्+म"], ["र के रूप", "रूप", ["j", "Shift+Q", "i"], "र+ू+प"], ["हलंत से जोड़ें", "क्त", ["d", "Shift+=", "r"], "शक्ति"], ["हलंत से जोड़ें", "क्क", ["d", "Shift+=", "d"], "पक्का"], ["हलंत से जोड़ें", "क्य", ["d", "Shift+=", ";"], "क्या"], ["हलंत से जोड़ें", "क्ल", ["d", "Shift+=", "y"], "क्लास"], ["हलंत से जोड़ें", "क्व", ["d", "Shift+=", "o"], "क्विज़"], ["हलंत से जोड़ें", "ख्य", ["[", ";"], "मुख्य"], ["हलंत से जोड़ें", "ग्न", ["x", "Shift+=", "u"], "अग्नि"], ["हलंत से जोड़ें", "ग्य", ["x", "Shift+=", ";"], "भाग्य"], ["हलंत से जोड़ें", "च्च", ["p", "Shift+=", "p"], "बच्चा"], ["हलंत से जोड़ें", "च्छ", ["p", "Shift+=", "Shift+N"], "अच्छा"], ["हलंत से जोड़ें", "ज्ज", ["t", "Shift+=", "t"], "सज्जन"], ["हलंत से जोड़ें", "ट्ट", ["Shift+V", "Shift+=", "Shift+V"], "पट्टा"], ["हलंत से जोड़ें", "ट्ठ", ["Shift+V", "Shift+=", "Shift+B"], "चिट्ठी"], ["हलंत से जोड़ें", "ड्ड", ["Shift+M", "Shift+=", "Shift+M"], "गुड्डा"], ["हलंत से जोड़ें", "ण्ड", [".", "Shift+M"], "खण्ड"], ["हलंत से जोड़ें", "ण्य", [".", ";"], "पुण्य"], ["हलंत से जोड़ें", "त्त", ["r", "Shift+=", "r"], "उत्तर"], ["हलंत से जोड़ें", "त्न", ["r", "Shift+=", "u"], "रत्न"], ["हलंत से जोड़ें", "त्य", ["r", "Shift+=", ";"], "सत्य"], ["हलंत से जोड़ें", "त्व", ["r", "Shift+=", "o"], "तत्व"], ["हलंत से जोड़ें", "त्म", ["r", "Shift+=", "e"], "आत्मा"], ["हलंत से जोड़ें", "त्स", ["r", "Shift+=", "l"], "उत्सव"], ["हलंत से जोड़ें", "द्द", ["n", "Shift+=", "n"], "मुद्दा"], ["हलंत से जोड़ें", "द्य", ["n", "Shift+=", ";"], "विद्यालय"], ["हलंत से जोड़ें", "द्भ", ["n", "Shift+=", "Shift+H", "k"], "उद्भव"], ["हलंत से जोड़ें", "द्ग", ["n", "Shift+=", "x"], "उद्गम"], ["हलंत से जोड़ें", "द्म", ["n", "Shift+=", "e"], "पद्म"], ["हलंत से जोड़ें", "न्त", ["u", "Shift+=", "r"], "अन्त"], ["हलंत से जोड़ें", "न्द", ["u", "Shift+=", "n"], "बन्द"], ["हलंत से जोड़ें", "न्न", ["u", "Shift+=", "u"], "अन्न"], ["हलंत से जोड़ें", "न्य", ["u", "Shift+=", ";"], "अन्य"], ["हलंत से जोड़ें", "प्त", ["i", "Shift+=", "r"], "प्राप्त"], ["हलंत से जोड़ें", "प्य", ["i", "Shift+=", ";"], "प्यार"], ["हलंत से जोड़ें", "ब्द", ["c", "Shift+=", "n"], "शब्द"], ["हलंत से जोड़ें", "भ्य", ["Shift+H", ";"], "अभ्यास"], ["हलंत से जोड़ें", "म्प", ["e", "Shift+=", "i"], "सम्पर्क"], ["हलंत से जोड़ें", "म्ब", ["e", "Shift+=", "c"], "लम्बा"], ["हलंत से जोड़ें", "म्म", ["e", "Shift+=", "e"], "सम्मान"], ["हलंत से जोड़ें", "म्य", ["e", "Shift+=", ";"], "रम्य"], ["हलंत से जोड़ें", "ल्ल", ["y", "Shift+=", "y"], "दिल्ली"], ["हलंत से जोड़ें", "ल्य", ["y", "Shift+=", ";"], "मूल्य"], ["हलंत से जोड़ें", "व्य", ["o", "Shift+=", ";"], "व्यक्ति"], ["हलंत से जोड़ें", "श्च", ["'", "p"], "निश्चय"], ["हलंत से जोड़ें", "श्न", ["'", "u"], "प्रश्न"], ["हलंत से जोड़ें", "श्व", ["'", "o"], "विश्व"], ["हलंत से जोड़ें", "ष्ट", ["Shift+'", "Shift+V"], "कष्ट"], ["हलंत से जोड़ें", "ष्ठ", ["Shift+'", "Shift+B"], "श्रेष्ठ"], ["हलंत से जोड़ें", "ष्ण", ["Shift+'", ".", "k"], "कृष्ण"], ["हलंत से जोड़ें", "स्क", ["l", "Shift+=", "d"], "स्कूल"], ["हलंत से जोड़ें", "स्त", ["l", "Shift+=", "r"], "पुस्तक"], ["हलंत से जोड़ें", "स्थ", ["l", "Shift+=", "Shift+F", "k"], "स्थान"], ["हलंत से जोड़ें", "स्य", ["l", "Shift+=", ";"], "रहस्य"], ["हलंत से जोड़ें", "स्व", ["l", "Shift+=", "o"], "स्वर"], ["हलंत से जोड़ें", "ह्म", ["g", "Shift+=", "e"], "ब्रह्म"], ["हलंत से जोड़ें", "ह्य", ["g", "Shift+=", ";"], "बाह्य"], ["हलंत से जोड़ें", "ह्व", ["g", "Shift+=", "o"], "आह्वान"], ["हलंत से जोड़ें", "ह्न", ["g", "Shift+=", "u"], "चिह्न"], ["हलंत से जोड़ें", "ट्र", ["Shift+V", "Shift+=", "j"], "ट्रेन"], ["हलंत से जोड़ें", "ड्र", ["Shift+M", "Shift+=", "j"], "ड्रम"], ["हलंत से जोड़ें", "स्त्र", ["l", "Shift+=", "r", "Shift+=", "j"], "स्त्री"], ["हलंत से जोड़ें", "ष्ट्र", ["Shift+'", "Shift+V", "Shift+=", "j"], "राष्ट्र"], ["हलंत से जोड़ें", "न्द्र", ["u", "Shift+=", "n", "Shift+=", "j"], "चन्द्र"], ["शब्द अभ्यास", "क्षमा", ["Shift+[", "k", "e", "k"], "क्ष+मा"], ["शब्द अभ्यास", "ज्ञान", ["Shift+K", "k", "u"], "ज्ञा+न"], ["शब्द अभ्यास", "श्रम", ["Shift+J", "e"], "श्र+म"], ["शब्द अभ्यास", "शक्ति", ["'", "k", "f", "Shift+D", "r"], "श+क्ति"], ["शब्द अभ्यास", "विद्यालय", ["f", "o", "n", "Shift+=", ";", "k", "y", ";"], "वि+द्+या+ल+य"], ["शब्द अभ्यास", "प्रकार", ["i", "z", "d", "k", "j"], "प्र+का+र"], ["शब्द अभ्यास", "प्रश्न", ["i", "z", "'", "u"], "प्र+श्+न"], ["चिह्न और मात्राएँ", "क", ["d"], "अ-स्वर"], ["चिह्न और मात्राएँ", "कँ", ["d", "Shift+W", "a"], "चंद्रबिंदु"], ["चिह्न और मात्राएँ", "कॅ", ["d", "Shift+W"], "कैप-वाली-मात्रा"], ["चिह्न और मात्राएँ", "कॄ", ["d", "Esc", "5"], "दीर्घ-ऋ"], ["चिह्न और मात्राएँ", "ऑ", ["v", "k", "Shift+W"], "ऑफिस"], ["चिह्न और मात्राएँ", "ऍ", [",", "Shift+W"], "ऍप"], ["चिह्न और मात्राएँ", ";", ["-"], "अर्धविराम"], ["आधे अक्षर", "क्", ["Shift+D"], "क्त"], ["आधे अक्षर", "ग्", ["Shift+X"], "ग्न"], ["आधे अक्षर", "ख्", ["["], "ख्य"], ["आधे अक्षर", "घ्", ["Shift+/"], "घ्न"], ["आधे अक्षर", "च्", ["Shift+P"], "च्च"], ["आधे अक्षर", "ज्", ["Shift+T"], "ज्ज"], ["आधे अक्षर", "ण्", ["."], "ण्ड"], ["आधे अक्षर", "त्", ["Shift+R"], "त्त"], ["आधे अक्षर", "थ्", ["Shift+F"], "थ्य"], ["आधे अक्षर", "ध्", ["/"], "ध्य"], ["आधे अक्षर", "न्", ["Shift+U"], "न्न"], ["आधे अक्षर", "प्", ["Shift+I"], "प्य"], ["आधे अक्षर", "ब्", ["Shift+C"], "ब्द"], ["आधे अक्षर", "भ्", ["Shift+H"], "भ्य"], ["आधे अक्षर", "म्", ["Shift+E"], "म्म"], ["आधे अक्षर", "ल्", ["Shift+Y"], "ल्ल"], ["आधे अक्षर", "व्", ["Shift+O"], "व्य"], ["आधे अक्षर", "श्", ["'"], "श्न"], ["आधे अक्षर", "ष्", ["Shift+'"], "ष्ट"], ["आधे अक्षर", "स्", ["Shift+L"], "स्त"], ["आधे अक्षर", "क्ष्", ["Shift+["], "क्ष्य"], ["शब्द अभ्यास", "कार्यालय", ["d", "k", ";", "Shift+Z", "k", "y", ";"], "का+र्या+ल+य"], ["शब्द अभ्यास", "क्रमांक", ["d", "z", "e", "k", "a", "d"], "क्र+मां+क"], ["शब्द अभ्यास", "आवेदन", ["v", "k", "o", "s", "n", "u"], "आ+वे+द+न"], ["शब्द अभ्यास", "विभाग", ["f", "o", "Shift+H", "k", "k", "x"], "वि+भा+ग"], ["शब्द अभ्यास", "दिनांक", ["f", "n", "u", "k", "a", "d"], "दि+नां+क"], ["शब्द अभ्यास", "पत्र", ["i", "Shift+9"], "प+त्र"], ["शब्द अभ्यास", "शिक्षा", ["f", "'", "k", "Shift+[", "k", "k"], "शि+क्षा"], ["शब्द अभ्यास", "प्रशिक्षण", ["i", "z", "f", "'", "k", "Shift+[", "k", ".", "k"], "प्र+शि+क्ष+ण"], ["शब्द अभ्यास", "परीक्षा", ["i", "j", "h", "Shift+[", "k", "k"], "प+री+क्षा"], ["शब्द अभ्यास", "कृपया", ["d", "=", "i", ";", "k"], "कृ+प+या"], ["शब्द अभ्यास", "हिंदी", ["f", "g", "a", "n", "h"], "हिं+दी"], ["शब्द अभ्यास", "पढ़ाई", ["i", "Shift+,", "Esc के नीचे की key", "k", "b", "Shift+Z"], "प+ढ़ा+ई"], ["शब्द अभ्यास", "महिला", ["e", "f", "g", "y", "k"], "म+हि+ला"], ["शब्द अभ्यास", "रुपये", ["j", "q", "i", ";", "s"], "रु+प+ये"], ["विशेष वर्ण", "कः", ["सीधी key अपुष्ट"], "विसर्ग U+0903 • Shift+3 का परिणाम जाँचें, : अलग है"], ["विशेष वर्ण", "ङ", ["सीधी key अपुष्ट"], "U+0919"], ["विशेष वर्ण", "ञ", ["सीधी key अपुष्ट"], "U+091E"], ["विशेष वर्ण", "कॢ", ["सीधी key अपुष्ट"], "U+0962 • लृ"], ["विशेष वर्ण", "कॣ", ["सीधी key अपुष्ट"], "U+0963 • दीर्घ लृ"], ["विशेष वर्ण", "कॆ", ["सीधी key अपुष्ट"], "U+0946 • ह्रस्व ए"], ["विशेष वर्ण", "कॊ", ["सीधी key अपुष्ट"], "U+094A • ह्रस्व ओ"], ["विशेष वर्ण", "ॠ", ["सीधी key अपुष्ट"], "U+0960"], ["विशेष वर्ण", "ऌ", ["सीधी key अपुष्ट"], "U+090C"], ["विशेष वर्ण", "ॡ", ["सीधी key अपुष्ट"], "U+0961"], ["विशेष वर्ण", "ङ्क", ["सीधी key अपुष्ट"], "ङ + ् + क"], ["विशेष वर्ण", "ञ्च", ["सीधी key अपुष्ट"], "ञ + ् + च"]];
+const el=id=>document.getElementById(id),input=el('entry'), select=el('filter'),groups=[...new Set(rows.map(r=>r[0]))];
+let active=rows[0],visible=rows;
+const hex=s=>Array.from(s,c=>'U+'+c.codePointAt(0).toString(16).toUpperCase().padStart(4,'0')).join(' ');
+function keys(parent,arr){
+ parent.replaceChildren();
+ arr.forEach((key,i)=>{if(i)parent.append(' → ');const k=document.createElement('kbd');k.textContent=key;parent.append(k)});
+}
+function show(row,focus=true){
+ active=row;el('goal').textContent=row[1];keys(el('steps'),row[2]);input.value='';
+ el('note').textContent=row[0]+' • '+row[3];check();
+ if(focus){el('practice').scrollIntoView({block:'center'});input.focus({preventScroll:true})}
+}
+function check(){
+ const t=active[1],v=input.value.trim();
+ el('codes').textContent='लक्ष्य '+hex(t)+'　 /　 टाइप '+hex(input.value);
+ const ok=hindiKey(v)===hindiKey(t);
+ el('msg').style.color=ok?'#056953':'#923613';
+ el('msg').textContent=!v?'':ok?'सही मिलान':hindiKey(t).startsWith(hindiKey(v))?'आगे लिखें…':hindiHint(t,v);
+}
+// Derive the explicit halant route for an unlisted bare consonant cluster.
+function cluster(q){
+ if(!/^[क-ह](?:्[क-ह])+$/u.test(q)||q.length>31)return null;
+ const parts=q.split('्'),seq=[];
+ for(const [i,c] of parts.entries()){
+  const row=rows.find(r=>r[0]==='व्यंजन'&&r[1]===c);
+  if(!row)return null;
+  const half=rows.find(r=>r[0]==='आधे अक्षर'&&r[1]===c+'्');
+  if(i===parts.length-1)seq.push(...row[2]);
+  else if(half)seq.push(...half[2]);
+  else seq.push(...row[2],'Shift+=');
+ }
+ return ['हलंत से जोड़ें',q,seq,'नियम से बनाया गया क्रम • अपने keyboard पर जाँचें'];
+}
+function draw(){
+ const q=hindiKey(el('find').value.trim());const list=el('list');list.replaceChildren();
+ visible=rows.filter(r=>(!select.value||r[0]===select.value)&&(!q||hindiKey(r[1]).includes(q)||hindiKey(r[3]).includes(q)));
+ const extra=cluster(q);
+ if(extra&&(!select.value||select.value===extra[0])&&!visible.some(r=>r[1]===q))visible.unshift(extra);
+ el('count').textContent=visible.length+' अभ्यास • किसी अक्षर पर क्लिक करें।';
+ for(const group of groups){
+  const items=visible.filter(r=>r[0]===group);if(!items.length)continue;
+  const h=document.createElement('h2');h.textContent=group;
+  const table=document.createElement('table');table.innerHTML='<thead><tr><th>लक्ष्य</th><th>Keys का क्रम</th><th>उदाहरण / संकेत</th></tr></thead>';
+  const body=table.createTBody();
+  for(const row of items){
+   const tr=body.insertRow(),button=document.createElement('button');button.textContent=row[1];button.onclick=()=>show(row);
+   tr.insertCell().append(button);keys(tr.insertCell(),row[2]);tr.insertCell().textContent=row[3];
+  }
+  list.append(h,table);
+ }
+}
+for(const name of groups)select.add(new Option(name,name));
+input.oninput=e=>{if(!e.isComposing)check()};input.oncompositionend=check;
+el('find').oninput=draw;select.onchange=draw;el('again').onclick=()=>show(active);
+el('next').onclick=()=>{if(visible.length)show(visible[(visible.indexOf(active)+1)%visible.length])};
+draw();show(rows[0],false);
+</script></html>

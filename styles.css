@@ -290,6 +290,105 @@ textarea {
   margin-top: 16px;
 }
 
+.practice-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--panel-solid);
+  border-radius: 18px;
+}
+
+.practice-overlay-card {
+  width: min(720px, 100%);
+  max-height: calc(100vh - 140px);
+  overflow-y: auto;
+  padding: 28px;
+  text-align: center;
+  border: 1px solid var(--surface-border);
+  border-radius: 16px;
+  background: var(--surface-subtle);
+  box-shadow: var(--shadow);
+}
+
+.practice-overlay-card h2 {
+  margin: 0 0 14px;
+  color: var(--text);
+}
+
+#practice-overlay-body {
+  margin: 0 auto 18px;
+  color: var(--text);
+  line-height: 1.7;
+  text-align: left;
+}
+
+.practice-overlay-card .primary-btn {
+  min-width: 180px;
+}
+
+.practice-hidden {
+  visibility: hidden !important;
+}
+
+.app-shell.practice-active {
+  gap: 10px;
+}
+
+.practice-active .hero {
+  min-height: 52px;
+  padding: 8px 18px;
+}
+
+.practice-active .hero > div:first-child {
+  display: none;
+}
+
+.practice-active #practice-card {
+  max-height: calc(100dvh - 124px);
+  overflow-y: auto;
+  padding: 16px 20px;
+}
+
+.practice-active .status-bar,
+.practice-active .stats-row {
+  margin-bottom: 8px;
+}
+
+.practice-active .assist-card {
+  margin-bottom: 10px;
+  padding: 10px 14px;
+}
+
+.practice-active .text-display {
+  max-height: clamp(120px, 22dvh, 220px);
+  margin-bottom: 10px;
+  padding: 12px 16px;
+}
+
+.practice-active textarea {
+  min-height: 88px;
+  resize: vertical;
+}
+
+.practice-active .actions {
+  flex-wrap: wrap;
+  padding: 8px 0;
+}
+
+.help-guide-frame {
+  display: block;
+  width: 100%;
+  height: min(62dvh, 640px);
+  min-height: 300px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #f5f7fa;
+}
+
 /* ==========================================================================
 6. Progress, Status & Assist Components
    ========================================================================== */
@@ -610,6 +709,80 @@ textarea {
   gap: 16px;
 }
 
+.app-shell.report-active {
+  gap: 0;
+  max-width: 1100px;
+}
+
+.report-active > .hero {
+  display: none;
+}
+
+.report-active #results-card {
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  padding: 12px 14px;
+}
+
+.report-active .results-hero {
+  padding: 9px 13px;
+  margin-bottom: 7px;
+}
+
+.report-active .report-kicker {
+  margin-bottom: 0;
+  font-size: 0.65rem;
+}
+
+.report-active .results-hero h2 {
+  font-size: 1.25rem;
+}
+
+.report-active .report-subtitle {
+  margin-top: 2px;
+  font-size: 0.78rem;
+}
+
+.report-active .report-actions {
+  gap: 6px;
+}
+
+.report-active .report-actions button {
+  padding: 7px 10px;
+  font-size: 0.78rem;
+}
+
+.report-active .report-timestamp {
+  margin-bottom: 6px;
+  font-size: 0.72rem;
+}
+
+.report-active .results-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.report-active .metric-card {
+  padding: 8px 9px;
+}
+
+.report-active .metric-card .label {
+  margin-bottom: 1px;
+  font-size: 0.65rem;
+  letter-spacing: 0.02em;
+}
+
+.report-active .metric-card .value {
+  font-size: 1rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.report-active .comparison-grid {
+  gap: 12px;
+}
+
 .compare-card {
   font-size: 1.05rem;
   line-height: 1.85;
@@ -677,12 +850,78 @@ textarea {
     grid-template-columns: 1fr;
   }
 
+  .report-active .results-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .report-active .results-hero {
+    align-items: flex-start;
+  }
+
   .actions {
     justify-content: stretch;
   }
 
   .actions button {
     flex: 1;
+  }
+}
+
+@media (max-width: 520px) {
+  .report-active #results-card {
+    padding: 10px;
+  }
+
+  .report-active .results-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .report-active .results-hero {
+    gap: 8px;
+    padding: 8px;
+  }
+
+  .report-active .report-actions button {
+    padding: 6px 8px;
+    font-size: 0.7rem;
+  }
+
+  .practice-active #practice-card {
+    max-height: calc(100dvh - 96px);
+  }
+
+  .practice-active .assist-card {
+    padding: 8px 10px;
+  }
+
+  .practice-active .stats-row {
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+
+  .practice-active .stats-row .pill {
+    gap: 4px;
+    padding: 4px 7px;
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+
+  .practice-active .progress-track {
+    display: none;
+  }
+
+  .practice-active .text-display {
+    max-height: 72px;
+  }
+
+  .practice-active textarea {
+    min-height: 72px;
+  }
+
+  .practice-active .actions button {
+    padding: 8px 12px;
+    font-size: 0.85rem;
   }
 }
 

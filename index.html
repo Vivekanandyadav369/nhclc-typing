@@ -117,12 +117,27 @@
           spellcheck="false"
         ></textarea>
         <div class="actions">
+          <button id="help-button" class="secondary-btn hidden" type="button">
+            ? Help
+          </button>
+          <button id="pause-button" class="secondary-btn" type="button">
+            ⏸ Pause
+          </button>
           <button id="submit-button" class="primary-btn" type="button">
             Finish Practice
           </button>
           <button id="reset-button" class="secondary-btn" type="button">
             Reset
           </button>
+        </div>
+        <div id="practice-overlay" class="practice-overlay hidden" role="dialog" aria-modal="true">
+          <div class="practice-overlay-card">
+            <h2 id="practice-overlay-title">Practice Paused</h2>
+            <div id="practice-overlay-body"></div>
+            <button id="practice-overlay-close" class="primary-btn" type="button">
+              Resume Practice
+            </button>
+          </div>
         </div>
       </section>
 
