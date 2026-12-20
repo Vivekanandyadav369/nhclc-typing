@@ -2,53 +2,73 @@
   "lessons": [
     {
       "id": "english-lesson-1",
-      "title": "Lesson 1 - Morning Habits and Daily Energy",
-      "file": "lesson-1.json"
+      "title": "Lesson 1 (Beginner) - Morning Habits and Daily Energy",
+      "file": "lesson-1.json",
+      "level": "Beginner",
+      "typingFocus": "Capital letters, single spaces and full stops"
     },
     {
       "id": "english-lesson-2",
-      "title": "Lesson 2 - The Value of Reading Books",
-      "file": "lesson-2.json"
+      "title": "Lesson 2 (Beginner) - The Value of Reading Books",
+      "file": "lesson-2.json",
+      "level": "Beginner",
+      "typingFocus": "Names, days of the week and commas"
     },
     {
       "id": "english-lesson-3",
-      "title": "Lesson 3 - Clean Habits and Respect at School",
-      "file": "lesson-3.json"
+      "title": "Lesson 3 (Elementary) - Clean Habits and Respect at School",
+      "file": "lesson-3.json",
+      "level": "Elementary",
+      "typingFocus": "Questions, lists and sentence endings"
     },
     {
       "id": "english-lesson-4",
-      "title": "Lesson 4 - The Importance of Discipline",
-      "file": "lesson-4.json"
+      "title": "Lesson 4 (Elementary) - The Importance of Discipline",
+      "file": "lesson-4.json",
+      "level": "Elementary",
+      "typingFocus": "Apostrophes, contractions and hyphenated words"
     },
     {
       "id": "english-lesson-5",
-      "title": "Lesson 5 - Digital Learning and Computer Skills",
-      "file": "lesson-5.json"
+      "title": "Lesson 5 (Intermediate) - Digital Learning and Computer Skills",
+      "file": "lesson-5.json",
+      "level": "Intermediate",
+      "typingFocus": "Dates, file names, extensions and capital letters"
     },
     {
       "id": "english-lesson-6",
-      "title": "Lesson 6 - Effective Workplace Communication",
-      "file": "lesson-6.json"
+      "title": "Lesson 6 (Intermediate) - Effective Workplace Communication",
+      "file": "lesson-6.json",
+      "level": "Intermediate",
+      "typingFocus": "Direct speech, quotation marks, times and exclamations"
     },
     {
       "id": "english-lesson-7",
-      "title": "Lesson 7 - Protecting Our Environment",
-      "file": "lesson-7.json"
+      "title": "Lesson 7 (Upper Intermediate) - Protecting Our Environment",
+      "file": "lesson-7.json",
+      "level": "Upper Intermediate",
+      "typingFocus": "Parentheses, quantities and percentages"
     },
     {
       "id": "english-lesson-8",
-      "title": "Lesson 8 - Modern Office Productivity and Data Accuracy",
-      "file": "lesson-8.json"
+      "title": "Lesson 8 (Upper Intermediate) - Modern Office Productivity and Data Accuracy",
+      "file": "lesson-8.json",
+      "level": "Upper Intermediate",
+      "typingFocus": "Order codes, number signs and calculations"
     },
     {
       "id": "english-lesson-9",
-      "title": "Lesson 9 - Data Privacy and Cybersecurity",
-      "file": "lesson-9.json"
+      "title": "Lesson 9 (Advanced) - Data Privacy and Cybersecurity",
+      "file": "lesson-9.json",
+      "level": "Advanced",
+      "typingFocus": "Mixed case, underscores and punctuation in file names"
     },
     {
       "id": "english-lesson-10",
-      "title": "Lesson 10 - Sustainable Economic Growth and Skill Development",
-      "file": "lesson-10.json"
+      "title": "Lesson 10 (Advanced) - Sustainable Economic Growth and Skill Development",
+      "file": "lesson-10.json",
+      "level": "Advanced",
+      "typingFocus": "Currency, decimals, percentages and complex sentences"
     }
   ]
 }
